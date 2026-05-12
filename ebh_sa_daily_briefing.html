@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EBH SA Daily Briefing — ePIBG SekolahDigital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0E1A;
+    --bg-card: #141927;
+    --bg-card-2: #1C2235;
+    --text: #F4F4F4;
+    --text-dim: #8892A6;
+    --text-muted: #4A5468;
+    --accent: #00D9A3;
+    --accent-glow: rgba(0, 217, 163, 0.25);
+    --gold: #FFB800;
+    --gold-dim: rgba(255, 184, 0, 0.15);
+    --red: #FF3366;
+    --red-dim: rgba(255, 51, 102, 0.15);
+    --blue: #4A9EFF;
+    --blue-dim: rgba(74, 158, 255, 0.15);
+    --purple: #B967FF;
+    --purple-dim: rgba(185, 103, 255, 0.15);
+    --border: rgba(255, 255, 255, 0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(0, 217, 163, 0.08) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, rgba(255, 184, 0, 0.05) 0px, transparent 50%);
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .header {
+    padding: 1.25rem 2rem; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem; background: rgba(10, 14, 26, 0.85);
+    backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100;
+  }
+  .brand { display: flex; align-items: center; gap: 0.75rem; }
+  .brand-logo {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent), #00B388);
+    border-radius: 8px; display: grid; place-items: center;
+    font-family: 'Anton', sans-serif; font-size: 1.3rem;
+    color: var(--bg); box-shadow: 0 0 24px var(--accent-glow);
+  }
+  .brand-text h1 { font-family: 'Anton', sans-serif; font-size: 1.3rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .brand-text p { font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; }
+  .date-info { text-align: right; }
+  .date-info .day { font-family: 'Anton', sans-serif; font-size: 1.5rem; color: var(--accent); letter-spacing: 0.04em; }
+  .date-info .date { font-size: 0.8rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+
+  .tabs { display: flex; gap: 0.5rem; padding: 1rem 2rem 0; max-width: 1600px; margin: 0 auto; flex-wrap: wrap; }
+  .tab {
+    padding: 0.6rem 1.2rem; background: var(--bg-card);
+    border: 1px solid var(--border); border-radius: 8px 8px 0 0;
+    font-family: 'Anton', sans-serif; font-size: 0.85rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; color: var(--text-dim); transition: all 0.2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { background: var(--bg-card); color: var(--accent); border-color: var(--accent); border-bottom-color: var(--bg-card); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 1.25rem; padding: 1.25rem 2rem; max-width: 1600px; margin: 0 auto; }
+  @media (max-width: 1100px) { .tab-content.active { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; }
+  .panel-title {
+    font-family: 'Anton', sans-serif; font-size: 0.85rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-dim); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .panel-title::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 8px var(--accent); }
+
+  .timer-panel { text-align: center; background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-card-2) 100%); position: relative; overflow: hidden; }
+  .timer-segment-label { font-family: 'Anton', sans-serif; font-size: 0.9rem; color: var(--accent); letter-spacing: 0.15em; margin-bottom: 0.25rem; min-height: 1.3rem; }
+  .timer-segment-title { font-family: 'Anton', sans-serif; font-size: 1.8rem; margin-bottom: 1rem; letter-spacing: 0.02em; min-height: 2.2rem; }
+  .timer-display { font-family: 'JetBrains Mono', monospace; font-size: 5rem; font-weight: 700; line-height: 1; letter-spacing: -0.03em; margin: 0.5rem 0; color: var(--text); text-shadow: 0 0 32px var(--accent-glow); transition: color 0.3s; }
+  .timer-display.warning { color: var(--gold); text-shadow: 0 0 32px var(--gold-dim); }
+  .timer-display.danger { color: var(--red); text-shadow: 0 0 32px var(--red-dim); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  .progress-track { width: 100%; height: 6px; background: var(--bg-card-2); border-radius: 3px; overflow: hidden; margin: 1rem 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); width: 0%; transition: width 1s linear; box-shadow: 0 0 8px var(--accent-glow); }
+  .timer-controls { display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
+
+  .btn { font-family: 'Anton', sans-serif; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.7rem 1.4rem; border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s; background: var(--bg-card-2); color: var(--text); border: 1px solid var(--border); }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--accent); color: var(--bg); border-color: var(--accent); box-shadow: 0 4px 16px var(--accent-glow); }
+  .btn-primary:hover { box-shadow: 0 6px 24px var(--accent-glow); }
+  .btn-danger { background: var(--bg-card-2); color: var(--red); border-color: var(--red-dim); }
+
+  .live-script { margin-top: 1rem; text-align: left; background: var(--bg-card-2); border-radius: 10px; padding: 1rem; border-left: 3px solid var(--accent); min-height: 100px; max-height: 280px; overflow-y: auto; }
+  .live-script-label { font-family: 'Anton', sans-serif; font-size: 0.7rem; color: var(--accent); letter-spacing: 0.2em; margin-bottom: 0.5rem; }
+  .live-script p { font-size: 0.85rem; line-height: 1.55; margin-bottom: 0.5rem; color: var(--text); }
+  .live-script p::before { content: '▸ '; color: var(--accent); font-weight: bold; }
+  .live-script .quote { font-style: italic; background: var(--bg); padding: 0.5rem 0.75rem; border-radius: 6px; border-left: 2px solid var(--gold); margin: 0.5rem 0; color: var(--gold); }
+  .live-script .quote::before { content: ''; }
+
+  .segment-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .segment { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 0.75rem; padding: 0.7rem; border-radius: 8px; background: var(--bg-card-2); border: 1px solid transparent; transition: all 0.3s; cursor: pointer; }
+  .segment:hover { border-color: var(--border); }
+  .segment.active { background: linear-gradient(90deg, var(--accent-glow), transparent); border-color: var(--accent); box-shadow: 0 0 16px var(--accent-glow); }
+  .segment.done { opacity: 0.5; }
+  .segment.done .segment-num { background: var(--accent); color: var(--bg); }
+  .segment-num { width: 36px; height: 36px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; font-family: 'Anton', sans-serif; font-size: 1.1rem; color: var(--text-dim); }
+  .segment.active .segment-num { background: var(--accent); color: var(--bg); }
+  .segment-info h3 { font-family: 'Anton', sans-serif; font-size: 0.9rem; letter-spacing: 0.05em; text-transform: uppercase; }
+  .segment-info p { font-size: 0.72rem; color: var(--text-dim); margin-top: 2px; }
+  .segment-duration { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-muted); font-weight: 700; }
+
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 1.25rem; }
+  .kpi-card { background: var(--bg-card-2); padding: 0.85rem; border-radius: 8px; border-left: 3px solid var(--accent); }
+  .kpi-card.gold { border-left-color: var(--gold); }
+  .kpi-card.blue { border-left-color: var(--blue); }
+  .kpi-card.red { border-left-color: var(--red); }
+  .kpi-value { font-family: 'Anton', sans-serif; font-size: 1.6rem; line-height: 1; margin-bottom: 0.2rem; }
+  .kpi-label { font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  .booster-block { background: var(--bg-card-2); border-radius: 10px; padding: 0.85rem; margin-bottom: 0.6rem; border-left: 3px solid var(--gold); }
+  .booster-block.mindset { border-left-color: var(--purple); }
+  .booster-block.skill { border-left-color: var(--blue); }
+  .booster-block.story { border-left-color: var(--gold); }
+  .booster-block-label { font-family: 'Anton', sans-serif; font-size: 0.7rem; letter-spacing: 0.15em; margin-bottom: 0.4rem; }
+  .booster-block.mindset .booster-block-label { color: var(--purple); }
+  .booster-block.skill .booster-block-label { color: var(--blue); }
+  .booster-block.story .booster-block-label { color: var(--gold); }
+  .booster-block-content { font-size: 0.82rem; line-height: 1.5; color: var(--text); }
+  .booster-block-content strong { color: var(--accent); }
+  .booster-day { font-family: 'Anton', sans-serif; font-size: 0.85rem; color: var(--gold); letter-spacing: 0.15em; margin-bottom: 0.6rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+
+  .team-roster { display: flex; flex-direction: column; gap: 0.4rem; }
+  .team-member { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.75rem; background: var(--bg-card-2); border-radius: 8px; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; }
+  .team-member:hover { border-color: var(--border); }
+  .team-member.present { background: linear-gradient(90deg, var(--accent-glow), transparent); border-color: var(--accent); }
+  .team-member.leader { border-left: 3px solid var(--gold); }
+  .team-member.coach { border-left: 3px solid var(--purple); }
+  .member-info { display: flex; align-items: center; gap: 0.6rem; }
+  .member-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-family: 'Anton', sans-serif; font-size: 0.75rem; letter-spacing: 0.02em; color: var(--text-dim); }
+  .team-member.present .member-avatar { background: var(--accent); color: var(--bg); }
+  .member-name { font-weight: 500; font-size: 0.85rem; }
+  .member-role { font-size: 0.68rem; color: var(--text-dim); }
+  .check-status { font-family: 'Anton', sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--text-muted); }
+  .team-member.present .check-status { color: var(--accent); }
+
+  .battle-cry { background: linear-gradient(135deg, var(--red-dim), transparent); border: 1px solid var(--red); padding: 1rem; border-radius: 10px; margin-top: 1rem; text-align: center; cursor: pointer; transition: all 0.2s; }
+  .battle-cry:hover { transform: scale(1.02); }
+  .battle-cry-label { font-family: 'Anton', sans-serif; font-size: 0.7rem; color: var(--red); letter-spacing: 0.2em; margin-bottom: 0.4rem; }
+  .battle-cry-text { font-family: 'Anton', sans-serif; font-size: 1.15rem; line-height: 1.2; color: var(--text); }
+  .battle-cry-hint { font-size: 0.65rem; color: var(--text-muted); margin-top: 0.4rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  .eod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  @media (max-width: 900px) { .eod-grid { grid-template-columns: 1fr; } }
+  .eod-checklist { display: flex; flex-direction: column; gap: 0.5rem; }
+  .eod-item { background: var(--bg-card-2); padding: 0.85rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-left: 3px solid var(--accent); }
+  .eod-item.gold { border-left-color: var(--gold); }
+  .eod-item.blue { border-left-color: var(--blue); }
+  .eod-item.purple { border-left-color: var(--purple); }
+  .eod-item.red { border-left-color: var(--red); }
+  .eod-item-label { flex: 1; }
+  .eod-item-label h4 { font-family: 'Anton', sans-serif; font-size: 0.85rem; letter-spacing: 0.05em; }
+  .eod-item-label p { font-size: 0.72rem; color: var(--text-dim); margin-top: 2px; }
+  .eod-item-target { font-family: 'JetBrains Mono', monospace; font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+
+  .blocker-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .blocker-item { background: var(--bg-card-2); padding: 0.75rem; border-radius: 8px; border-left: 3px solid var(--red); }
+  .blocker-item h4 { font-family: 'Anton', sans-serif; font-size: 0.8rem; color: var(--red); letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+  .blocker-item p { font-size: 0.8rem; color: var(--text); line-height: 1.5; }
+  .blocker-item .response { margin-top: 0.4rem; color: var(--text-dim); font-size: 0.75rem; }
+  .blocker-item .response strong { color: var(--accent); }
+
+  .footer { text-align: center; padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; border-top: 1px solid var(--border); margin-top: 1.5rem; }
+  .footer strong { color: var(--accent); }
+
+  /* ==================== SA LOGBOOK ==================== */
+  .logbook-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .logbook-date {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+  .logbook-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 1rem;
+  }
+  .sa-card {
+    background: var(--bg-card-2);
+    border-radius: 12px;
+    padding: 1rem;
+    border: 1px solid var(--border);
+  }
+  .sa-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sa-card-header .member-avatar {
+    width: 42px;
+    height: 42px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.95rem;
+  }
+  .sa-card-header h3 {
+    flex: 1;
+    font-family: 'Anton', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+  }
+  .sa-card-header .btn-print {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.75rem;
+    background: var(--gold);
+    color: var(--bg);
+    border-color: var(--gold);
+  }
+  .logbook-section {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 0.75rem;
+    margin-bottom: 0.6rem;
+    border-left: 3px solid var(--text-muted);
+  }
+  .logbook-section.yesterday { border-left-color: var(--text-muted); }
+  .logbook-section.commitment { border-left-color: var(--accent); }
+  .logbook-section.eod { border-left-color: var(--gold); }
+  .logbook-section h4 {
+    font-family: 'Anton', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .logbook-section.yesterday h4 { color: var(--text-dim); }
+  .logbook-section.commitment h4 { color: var(--accent); }
+  .logbook-section.eod h4 { color: var(--gold); }
+  .field-row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.4rem;
+  }
+  .field-row label {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .field-row input, .field-row textarea {
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    width: 100%;
+  }
+  .field-row input:focus, .field-row textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .field-row textarea {
+    min-height: 50px;
+    resize: vertical;
+  }
+  .field-row input[type="number"] {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+  }
+  .yesterday-row {
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.3rem;
+    font-size: 0.78rem;
+  }
+  .yesterday-row .label { color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.7rem; }
+  .yesterday-row .value { font-family: 'JetBrains Mono', monospace; }
+  .yesterday-row .pct {
+    font-family: 'Anton', sans-serif;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .yesterday-row .pct.hit { background: var(--accent); color: var(--bg); }
+  .yesterday-row .pct.miss { background: var(--red); color: white; }
+  .yesterday-row .pct.partial { background: var(--gold); color: var(--bg); }
+  .yesterday-text {
+    font-size: 0.78rem;
+    color: var(--text);
+    background: var(--bg-card-2);
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    margin-top: 0.3rem;
+  }
+  .yesterday-text .label-inline {
+    color: var(--text-dim);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-right: 0.4rem;
+  }
+  .empty-state {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-style: italic;
+    padding: 0.5rem;
+    text-align: center;
+  }
+  .save-status {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .save-status.saved { color: var(--accent); }
+
+  /* ==================== PRINT STYLES ==================== */
+  @media print {
+    body { background: white !important; color: black !important; }
+    body * { visibility: hidden; }
+    .printing, .printing * { visibility: visible !important; }
+    .printing {
+      position: absolute !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      padding: 1.5rem !important;
+      background: white !important;
+      color: black !important;
+      border: none !important;
+    }
+    .printing * { background: white !important; color: black !important; border-color: #ccc !important; }
+    .printing .btn-print { display: none !important; }
+    .printing .sa-card-header { border-bottom: 2px solid black !important; }
+    .printing .logbook-section { border: 1px solid #ddd !important; margin-bottom: 0.5rem !important; }
+    .printing input, .printing textarea { border: 1px solid #999 !important; }
+    .printing .yesterday-row .pct.hit { background: #00aa00 !important; color: white !important; }
+    .printing .yesterday-row .pct.miss { background: #cc0000 !important; color: white !important; }
+    .printing .yesterday-row .pct.partial { background: #ff9900 !important; color: white !important; }
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg-card-2); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">
+    <div class="brand-logo">E</div>
+    <div class="brand-text">
+      <h1>SA Daily Briefing</h1>
+      <p>EBH IT Solutions · ePIBG SekolahDigital</p>
+    </div>
+  </div>
+  <div class="date-info">
+    <div class="day" id="dayName">WEDNESDAY</div>
+    <div class="date" id="dateStr">13 MAY 2026 · 08:45</div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="briefing">▶ Live Briefing</button>
+  <button class="tab" data-tab="eod">📊 EOD Reporting</button>
+  <button class="tab" data-tab="blockers">⚠ Blocker Playbook</button>
+  <button class="tab" data-tab="logbook">📝 SA Logbook</button>
+</nav>
+
+<div class="tab-content active" id="tab-briefing">
+
+  <section class="panel">
+    <div class="panel-title">15-Minute Flow</div>
+    <div class="segment-list" id="segmentList"></div>
+  </section>
+
+  <section class="panel timer-panel">
+    <div class="timer-segment-label" id="segLabel">READY TO START</div>
+    <div class="timer-segment-title" id="segTitle">Kick off bila ready</div>
+    <div class="timer-display mono" id="timerDisplay">15:00</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="timer-controls">
+      <button class="btn btn-primary" id="startBtn">START</button>
+      <button class="btn" id="nextBtn">SKIP</button>
+      <button class="btn btn-danger" id="resetBtn">RESET</button>
+    </div>
+
+    <div class="live-script" id="liveScript">
+      <div class="live-script-label">📖 SCRIPT FOR HATTA</div>
+      <p>Tap any segment in the left panel to preview the script. Press START to begin the 15-min flow.</p>
+    </div>
+
+    <div class="battle-cry" id="battleCry">
+      <div class="battle-cry-label">⚡ TEAM BATTLE CRY ⚡</div>
+      <div class="battle-cry-text" id="battleCryText">EBH SA — LOCK SCHOOLS, CHANGE LIVES!</div>
+      <div class="battle-cry-hint">Tap to rotate · auto-changes daily</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">Today's Target (per SA)</div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-value">20</div><div class="kpi-label">Emails</div></div>
+      <div class="kpi-card gold"><div class="kpi-value">20</div><div class="kpi-label">Calls</div></div>
+      <div class="kpi-card blue"><div class="kpi-value">5</div><div class="kpi-label">Sch. Invites</div></div>
+      <div class="kpi-card red"><div class="kpi-value" id="todayEvent">11AM</div><div class="kpi-label" id="todayEventLabel">Presentation</div></div>
+    </div>
+
+    <div class="panel-title">Daily Booster (3-part)</div>
+    <div class="booster-day" id="boosterDay">WIN WEDNESDAY · WK 1</div>
+    <div class="booster-block mindset">
+      <div class="booster-block-label">🧠 MINDSET</div>
+      <div class="booster-block-content" id="boosterMindset">Loading...</div>
+    </div>
+    <div class="booster-block skill">
+      <div class="booster-block-label">🎯 SKILL TIP</div>
+      <div class="booster-block-content" id="boosterSkill">Loading...</div>
+    </div>
+    <div class="booster-block story">
+      <div class="booster-block-label">📖 STORY</div>
+      <div class="booster-block-content" id="boosterStory">Loading...</div>
+    </div>
+
+    <div class="panel-title" style="margin-top: 1.25rem;">Team Check-In</div>
+    <div class="team-roster" id="teamRoster"></div>
+  </section>
+
+</div>
+
+<div class="tab-content" id="tab-eod" style="display:none;">
+  <section class="panel" style="grid-column: 1 / -1;">
+    <div class="panel-title">📊 What Each SA Must Bring on Table by 5:30 PM</div>
+    <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1rem;">
+      Setiap SA submit ke Hatta via WhatsApp grup atau Plane comment. Hatta consolidate dan hantar weekly summary to Mr CIB (Sales Coordinator).
+    </p>
+
+    <div class="eod-grid">
+      <div>
+        <div class="panel-title" style="font-size: 0.8rem;">🎯 DAILY NUMBERS (NON-NEGOTIABLE)</div>
+        <div class="eod-checklist">
+          <div class="eod-item"><div class="eod-item-label"><h4>Emails Sent</h4><p>To Cikgu Besar / PPD / Decision makers</p></div><div class="eod-item-target">__/20</div></div>
+          <div class="eod-item gold"><div class="eod-item-label"><h4>Calls Made</h4><p>Connected calls, bukan setakat dial</p></div><div class="eod-item-target">__/20</div></div>
+          <div class="eod-item blue"><div class="eod-item-label"><h4>Schools Invited (Next Session)</h4><p>Confirmed attendance untuk 11AM Mon/Tue/Wed</p></div><div class="eod-item-target">__/5</div></div>
+          <div class="eod-item purple"><div class="eod-item-label"><h4>Schools Attended Today's Session</h4><p>Cross-check dengan Cik Fasha attendance list</p></div><div class="eod-item-target">__</div></div>
+        </div>
+
+        <div class="panel-title" style="font-size: 0.8rem; margin-top: 1.5rem;">💰 CONVERSION NUMBERS</div>
+        <div class="eod-checklist">
+          <div class="eod-item"><div class="eod-item-label"><h4>New Schools Signed Up Today</h4><p>Borang ePIBG-001 signed dan submitted</p></div><div class="eod-item-target">__</div></div>
+          <div class="eod-item gold"><div class="eod-item-label"><h4>Schools Paid Today</h4><p>Invoice cleared (confirm dengan Aiman/Kila)</p></div><div class="eod-item-target">__</div></div>
+          <div class="eod-item blue"><div class="eod-item-label"><h4>Pending → Active Today</h4><p>Schools yang dah confirm move forward</p></div><div class="eod-item-target">__</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-title" style="font-size: 0.8rem;">✅ PROCESS CHECK</div>
+        <div class="eod-checklist">
+          <div class="eod-item"><div class="eod-item-label"><h4>Plane fully updated?</h4><p>All school statuses current as of EOD</p></div><div class="eod-item-target">Y / N</div></div>
+          <div class="eod-item gold"><div class="eod-item-label"><h4>Tomorrow's Top 3 Schools</h4><p>Priority list ready in Plane</p></div><div class="eod-item-target">List</div></div>
+          <div class="eod-item blue"><div class="eod-item-label"><h4>Follow-up scheduled for "Pending" schools?</h4><p>Each pending school has next-action date</p></div><div class="eod-item-target">Y / N</div></div>
+        </div>
+
+        <div class="panel-title" style="font-size: 0.8rem; margin-top: 1.5rem;">📝 QUALITATIVE INPUT</div>
+        <div class="eod-checklist">
+          <div class="eod-item purple"><div class="eod-item-label"><h4>Today's #1 Win</h4><p>Even small wins count — share dalam team chat</p></div><div class="eod-item-target">Text</div></div>
+          <div class="eod-item red"><div class="eod-item-label"><h4>Today's #1 Blocker</h4><p>What stopped you? Hatta will escalate if needed</p></div><div class="eod-item-target">Text</div></div>
+          <div class="eod-item"><div class="eod-item-label"><h4>Tomorrow's #1 Priority</h4><p>One specific action, school, or call</p></div><div class="eod-item-target">Text</div></div>
+        </div>
+
+        <div style="background: var(--bg-card-2); padding: 1rem; border-radius: 10px; margin-top: 1.25rem; border-left: 3px solid var(--accent);">
+          <h4 style="font-family: 'Anton', sans-serif; letter-spacing: 0.05em; margin-bottom: 0.5rem; color: var(--accent);">📲 EOD WHATSAPP TEMPLATE</h4>
+          <pre style="white-space: pre-wrap; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; line-height: 1.6; color: var(--text);">📊 EOD [Date] · [Nama SA]
+
+Numbers:
+✉️ Emails: __/20
+📞 Calls: __/20
+🏫 Sch. Invited: __/5
+🎤 Attended today: __
+✅ Signed: __
+💰 Paid: __
+
+Process:
+📋 Plane updated: Y/N
+🎯 Top 3 tomorrow: ___, ___, ___
+
+Notes:
+🏆 Win: ___
+⚠️ Blocker: ___
+🎯 Tomorrow #1: ___</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="tab-content" id="tab-blockers" style="display:none;">
+  <section class="panel" style="grid-column: 1 / -1;">
+    <div class="panel-title">⚠ Common Blockers & How to Respond</div>
+    <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1.25rem;">
+      Use this in Segment 4 (Blockers & Support). When SA share blocker, Hatta or Coach Isa refer ke playbook ni untuk quick response framework.
+    </p>
+
+    <div class="eod-grid">
+      <div>
+        <div class="blocker-list">
+          <div class="blocker-item">
+            <h4>1. "Sekolah tak ada budget"</h4>
+            <p>"Saya faham budget tight. Itu sebabnya RM12/student/year — lebih murah dari 1 buku kerja. Plus 14-day free trial untuk PPD review — zero risk sekolah commit dulu."</p>
+            <div class="response"><strong>FRAMEWORK:</strong> Acknowledge → Reframe per-month → Show ROI → Reduce risk (free trial)</div>
+          </div>
+          <div class="blocker-item">
+            <h4>2. "Kena bincang dengan PPD/PIBG dulu"</h4>
+            <p>"OK saya faham. Boleh saya hantar 1-page brief untuk Tuan/Puan bawa ke meeting? PIBG senang decide kalau ada info clear. Saya pun boleh attend sebagai pemerhati kalau perlu."</p>
+            <div class="response"><strong>FRAMEWORK:</strong> Don't block them. Equip them. Provide PIBG-ready material + offer to join.</div>
+          </div>
+          <div class="blocker-item">
+            <h4>3. "Dah ada sistem lain"</h4>
+            <p>"Bagus! Sistem mana yang Tuan/Puan pakai? [Listen]. ePIBG complement bukan replace — fokus kami parent communication + attendance + fees. Kalau system sedia ada cover semua tu, tak perlu. Kalau ada gap, kami isi gap je."</p>
+            <div class="response"><strong>FRAMEWORK:</strong> Listen first. Position as complementary, not competitor. Find the gap.</div>
+          </div>
+          <div class="blocker-item">
+            <h4>4. "Cikgu Besar cuti / tak boleh dihubungi"</h4>
+            <p>"Bila Tuan/Puan jangka beliau available? [Date]. Sementara tunggu, boleh saya bagi Tuan/Puan akses ke 14-day free trial untuk PK/PA cuba dulu? Bila Cikgu Besar balik, sudah ada data review."</p>
+            <div class="response"><strong>FRAMEWORK:</strong> Get date. Don't wait passively. Activate trial through deputy/PA.</div>
+          </div>
+          <div class="blocker-item">
+            <h4>5. "Email tak dibalas, call tak diangkat"</h4>
+            <p>Move to multi-channel: WhatsApp Cikgu Besar direct (kalau ada nombor). WhatsApp PA. Try call at different times (8am or 4pm — before/after admin hours). 7 touches before giving up.</p>
+            <div class="response"><strong>FRAMEWORK:</strong> Persistence rule — 7 touches across 3 channels before marking "cold".</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="blocker-list">
+          <div class="blocker-item">
+            <h4>6. "Parent susah download app"</h4>
+            <p>"Itu sebabnya kami ada onboarding workshop free untuk first 2 weeks. PA atau cikgu kelas boleh bantu parent. Target kami 95% download dalam 30 hari — kami sokong sepenuhnya."</p>
+            <div class="response"><strong>FRAMEWORK:</strong> Anticipate. Show support system. Provide proof of past success.</div>
+          </div>
+          <div class="blocker-item">
+            <h4>7. Portal access issue (technical)</h4>
+            <p>SA: Don't try to fix yourself. Immediately WhatsApp Ihsan or Nik dengan screenshot. Update sekolah: "Saya sedang sort dengan IT team, akan revert dalam 1 jam."</p>
+            <div class="response"><strong>FRAMEWORK:</strong> Escalate fast. Keep school informed. Don't lose trust over delay.</div>
+          </div>
+          <div class="blocker-item">
+            <h4>8. Invoice delay / Finance issue</h4>
+            <p>Escalate to Aiman (Finance Manager) atau Kila (Finance Clerk). CC Hatta. Update sekolah dengan ETA. Document semua kalau melibatkan refund or correction.</p>
+            <div class="response"><strong>FRAMEWORK:</strong> Escalate to Finance + Hatta same time. Document everything.</div>
+          </div>
+          <div class="blocker-item">
+            <h4>9. SA mental fatigue / burnout</h4>
+            <p>Talk to Coach Isa privately. 1-on-1 session, no judgment. Identify if it's workload, technique, or motivation. Adjust plan or take half-day reset if needed.</p>
+            <div class="response"><strong>FRAMEWORK:</strong> Coach Isa handles. Mental health > KPI for 1 day. Recover then return.</div>
+          </div>
+          <div class="blocker-item">
+            <h4>10. Conflict between SAs (overlapping school)</h4>
+            <p>Hatta intervene immediately. Check Plane — first SA to lock school in Plane gets it. No exception. Document the rule. Move on, no resentment.</p>
+            <div class="response"><strong>FRAMEWORK:</strong> Plane = source of truth. First lock wins. Rule applied without exception.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="tab-content" id="tab-logbook" style="display:none;">
+  <section class="panel" style="grid-column: 1 / -1;">
+    <div class="panel-title">📝 SA Daily Logbook — Commitment & Achievement Tracker</div>
+    <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1rem;">
+      <strong style="color: var(--accent);">Pagi</strong>: Setiap SA fill "Today Commitment" semasa briefing Segment 3, then print daily target untuk tampal monitor. 
+      <strong style="color: var(--gold);">Petang 5:30pm</strong>: Fill "EOD Actual". 
+      <strong style="color: var(--text);">Esok pagi</strong>: "Yesterday Review" auto-show untuk Scoreboard Segment 2.
+      Data simpan secara local kat browser ni — jangan clear browser cache.
+    </p>
+
+    <div class="logbook-controls">
+      <div>
+        <button class="btn btn-primary" onclick="printAllSA()">🖨️ Print All SA Daily Targets</button>
+        <button class="btn" onclick="exportLogbookCSV()" style="margin-left: 0.5rem;">📥 Export CSV (today)</button>
+      </div>
+      <div class="logbook-date">Today: <strong id="logbookDate"></strong> · Yesterday: <strong id="logbookYesterdayDate"></strong></div>
+    </div>
+
+    <div class="logbook-cards" id="logbookCards"></div>
+  </section>
+</div>
+
+<footer class="footer">
+  EBH IT Solutions Sdn Bhd · ePIBG SA Daily Briefing v2.0 · Run daily at <strong>08:45 AM</strong> · Reports to Mr CIB · Coach support by Coach Isa
+</footer>
+
+<script>
+const segments = [
+  { num: 1, title: 'Kick-off', subtitle: 'Roll call + energy', duration: 60, label: 'OPENING',
+    script: [
+      { type: 'text', content: 'Hatta: "Assalamualaikum dan selamat pagi team SA! Jom mula strong!"' },
+      { type: 'text', content: 'Energy check: "Drop 1-10 dalam chat. Macam mana energy korang pagi ni?" (5 saat)' },
+      { type: 'text', content: 'Tap setiap SA card kat sebelah kanan untuk check-in attendance.' },
+      { type: 'text', content: 'Coach Isa sila beri 1 ayat pendek motivasi pagi ni (10 saat).' },
+      { type: 'quote', content: 'Pagi ni bukan sekadar hari kerja — hari ni 1/22 hari working bulan ni. Setiap day matters.' }
+    ]
+  },
+  { num: 2, title: 'Scoreboard', subtitle: "Yesterday's numbers", duration: 120, label: 'REVIEW',
+    script: [
+      { type: 'text', content: 'Hatta: "OK scoreboard semalam. Buka SA Logbook tab — review yesterday commitment vs actual."' },
+      { type: 'text', content: 'Each SA, 15 saat report: "Saya commit X emails, achieved Y. Commit Z calls, achieved W."' },
+      { type: 'text', content: 'Sistem akan tunjuk % hit/miss color-coded (hijau = hit, kuning = partial, merah = miss).' },
+      { type: 'text', content: 'Yang hit KPI semalam → drop ✅ + Hatta announce "Top performer semalam: [Nama]". Tepuk tangan!' },
+      { type: 'text', content: 'Yang miss → no shame. Tanya "Apa boleh kita ubah hari ni?" (1 sentence). Move on.' },
+      { type: 'text', content: 'Pipeline check: "Total active schools dalam Plane sekarang: __. Last week: __. Up/down?"' },
+      { type: 'quote', content: 'Numbers don\'t lie. Yang konsisten 20+20 = consistent komisen. Average tak boleh hit RM1,320.' }
+    ]
+  },
+  { num: 3, title: "Today's Mission", subtitle: 'Daily commitments', duration: 180, label: 'DIRECTION',
+    script: [
+      { type: 'text', content: 'Hatta announce today\'s context: "Hari ni [Mon/Tue/Wed = Presentation 11AM] [Thu/Fri = Pipeline Build Day]."' },
+      { type: 'text', content: 'Each SA — buka SA Logbook tab, fill "Today Commitment" section. State LOUD sambil isi (20 saat each).' },
+      { type: 'text', content: 'Format: "Saya akan hantar X emails, buat Y calls, invite Z sekolah. Priority utama: [nama sekolah]. Promise saya: [1 specific action]."' },
+      { type: 'text', content: 'Mr CIB / Coach Isa: any strategic school yang team kena gang up on?' },
+      { type: 'text', content: 'Shahrul (CEO leadership): bagi 1 ayat focus untuk hari ni (10 saat).' },
+      { type: 'text', content: 'Coach Isa: highlight 1 SA yang dah improve and 1 area whole team kena work on.' },
+      { type: 'text', content: 'Lepas briefing tutup → tap "🖨️ Print Today" untuk print daily target, tampal monitor.' },
+      { type: 'quote', content: 'Commitment yang loud + specific + printed = 3x lebih likely to hit. Bukan mumble, jangan vague.' }
+    ]
+  },
+  { num: 4, title: 'Blockers & Support', subtitle: 'Round-robin escalation', duration: 180, label: 'SUPPORT',
+    script: [
+      { type: 'text', content: 'Hatta: "Round-robin. Each SA, 20 saat — 1 blocker korang hadap. Boleh portal, objection, sekolah tak balas, apa-apa."' },
+      { type: 'text', content: 'Coach Isa or team respond — refer ke Blocker Playbook tab kalau perlu framework.' },
+      { type: 'text', content: 'For tactical blocker (portal, invoice): Hatta commit "Saya escalate to [Ihsan/Aiman] by 10am."' },
+      { type: 'text', content: 'For sales blocker (objection): Coach Isa give 1-line framework + practice 1 rep with SA.' },
+      { type: 'text', content: 'Common blockers untuk discuss bila quiet: PPD approval, "tak ada budget", existing system, parent download.' },
+      { type: 'quote', content: 'Blocker yang tak share = blocker yang stay. Share = solve. Don\'t carry alone.' }
+    ]
+  },
+  { num: 5, title: 'Daily Booster', subtitle: 'Mindset · Skill · Story', duration: 180, label: 'BOOST',
+    script: [
+      { type: 'text', content: 'Hatta read out 3-part booster dari panel kanan (Mindset · Skill · Story). 1 minit each.' },
+      { type: 'text', content: 'MINDSET (1 min): Read out loud. Ask team: "Apa yang resonate untuk korang?" 1 SA respond.' },
+      { type: 'text', content: 'SKILL (1 min): Demo dengan satu role-play example. Coach Isa boleh do 1 rep.' },
+      { type: 'text', content: 'STORY (1 min): Read story. Connect to today: "Macam mana korang nak apply ni hari ni?"' },
+      { type: 'text', content: 'Booster ni auto-rotate 5 minggu — content akan beza setiap hari + setiap minggu. Total 25+ unique boosters before repeat.' }
+    ]
+  },
+  { num: 6, title: 'Commitments + GO', subtitle: 'Loud commits + battle cry', duration: 180, label: 'CLOSING',
+    script: [
+      { type: 'text', content: 'Hatta: "OK last 3 minutes. Each SA, LOUD commitment — 1 specific action yang korang janji akan deliver hari ni."' },
+      { type: 'text', content: 'Format: "Saya, [Nama], akan [specific action] by [time] today. Drop ✅."' },
+      { type: 'text', content: 'Hatta repeat each commitment back to confirm. Coach Isa add encouragement.' },
+      { type: 'text', content: 'Shahrul close out dengan 1-ayat leadership message (10 saat).' },
+      { type: 'text', content: 'BATTLE CRY: Hatta read out today\'s battle cry. Team repeat 1x together (loud!).' },
+      { type: 'text', content: 'Hatta: "Jom hustle. Drop ✅ once kerja mula. EOD report by 5:30pm."' },
+      { type: 'quote', content: 'Briefing tutup, kerja mula. Setiap minute selepas ni = closer to RM1,320 commission.' }
+    ]
+  }
+];
+
+const team = [
+  { name: 'Shahrul', role: 'CEO / Project Director', initial: 'Sh', tag: 'leader' },
+  { name: 'Hatta', role: 'Team Leader', initial: 'H', tag: 'leader' },
+  { name: 'Coach Isa', role: 'Sales Coach', initial: 'CI', tag: 'coach' },
+  { name: 'Suhana', role: 'Sales Ambassador', initial: 'Su', tag: '' },
+  { name: 'Sarah', role: 'Sales Ambassador', initial: 'Sa', tag: '' },
+  { name: 'Farisya', role: 'Sales Ambassador', initial: 'Fa', tag: '' },
+  { name: 'Sulhan', role: 'Sales Ambassador', initial: 'Sl', tag: '' }
+];
+
+const boosters = [
+  {
+    0: { label: 'PREP SUNDAY · WK1', mindset: 'Sunday is preparation, not procrastination. Brain dah set Monday mode.', skill: 'List 5 sekolah priority untuk Monday morning calls. Tulis dalam phone notes.', story: 'SA Sulhan plan Monday Sunday night — hit weekly KPI 80% time. Yang plan Monday morning hit 40%.' },
+    1: { label: 'MINDSET MONDAY · WK1', mindset: '<strong>Consistency > Intensity.</strong> Better 20 emails every day than 100 satu hari then nothing seminggu.', skill: 'Subject line formula: <strong>[Nama Sekolah] + Specific Benefit + Time-bound</strong>. Eg: "SMK Damansara — 14-day free trial ePIBG bermula minggu ni"', story: 'SK Bandar Putra Permai locked dalam 3 hari sebab SA Sulhan reply email cikgu dalam 5 minit setiap kali. Speed matters.' },
+    2: { label: 'TACTICAL TUESDAY · WK1', mindset: '<strong>Discovery before pitch.</strong> Tanya dulu, jangan jual dulu.', skill: '3-question discovery: <strong>(1)</strong> "Sistem apa sekolah pakai untuk parent communication sekarang?" <strong>(2)</strong> "Berapa kerap parent complain pasal info missing?" <strong>(3)</strong> "Sape decision maker untuk adoption sistem baru?"', story: 'SA Farisya almost lost a school sebab terus pitch. Stopped, tanya 3 questions, found out pain point was attendance reporting. Closed in 2 days.' },
+    3: { label: 'WIN WEDNESDAY · WK1', mindset: '<strong>Celebrate small wins.</strong> Setiap email reply = win. Kumpul win, motivation auto-build.', skill: 'After every "no", ask <strong>"Berapa bulan lagi nak revisit?"</strong> — 60% sekolah will give a date. Set calendar follow-up.', story: '3 sekolah signed this week BUKAN sebab pitch best, tapi sebab follow-up persisten — average 7 touches before yes.' },
+    4: { label: 'THINKING THURSDAY · WK1', mindset: '<strong>Objection = interest.</strong> Sekolah yang tanya susah-susah, tu yang serious. Yang senyap, tu yang tak interested.', skill: '<strong>LAER framework</strong> — Listen, Acknowledge, Explore, Respond. Don\'t jump to defense.', story: 'Cikgu Besar SK Sungai Petani tolak 4 kali. SA Sarah listen properly fifth time, found out bad experience with vendor sebelum. Reassured with case studies. Signed.' },
+    5: { label: 'FORWARD FRIDAY · WK1', mindset: '<strong>Weekend recharge bukan untuk lupa.</strong> Untuk reset. Monday start dengan clear head + clear pipeline.', skill: 'Friday cleanup ritual — 30 minit clean Plane, set next week top 3 priority schools, prepare Monday emails dalam draft.', story: 'SAs yang clean pipeline Friday consistently hit weekly KPI 2x lebih daripada yang tak. Habit matters.' },
+    6: { label: 'REFLECTION SATURDAY · WK1', mindset: 'Off-day = recovery day. Brain rest = brain sharper Monday.', skill: 'Quick 5-min phone check: any urgent message dari sekolah? Reply briefly, schedule proper Monday response.', story: 'SAs yang full-disconnect Saturday return Monday 20% more productive than yang check email all weekend.' }
+  },
+  {
+    0: { label: 'PREP SUNDAY · WK2', mindset: 'Build the muscle of weekly review. Sunday 15 minit review = sharp Monday.', skill: 'Review last week numbers: emails, calls, conversion rate. Identify 1 thing to improve next week.', story: 'Top performer Adila does Sunday review religiously. That\'s why she leads board every quarter.' },
+    1: { label: 'MINDSET MONDAY · WK2', mindset: '<strong>Volume cures everything.</strong> Confidence problem? More calls. Skill problem? More calls. Money problem? More calls.', skill: '<strong>Call block strategy</strong> — 20 calls dalam 2 jam tanpa break (9-11am or 2-4pm). Brain stays in selling mode.', story: 'SA Suhana doubled her conversion bila dia block calls in 2-hour windows instead of scattered throughout day.' },
+    2: { label: 'TACTICAL TUESDAY · WK2', mindset: '<strong>Email is the door, call is the conversation.</strong> Email alone = noise. Call alone = sales-y. Together = system.', skill: '<strong>5-minute rule</strong> — after email opened (track via Plane), call within 5 minutes. 9x more likely to connect.', story: 'SA Sulhan locked 2 sekolah satu hari pakai 5-minute rule. Email pagi, call lepas lunch, signed by EOD.' },
+    3: { label: 'WIN WEDNESDAY · WK2', mindset: '<strong>PdPR sekolah, parent app download 95% — itu real impact.</strong> Bukan setakat numbers, korang ubah pengalaman parent dengan sekolah.', skill: 'Show <strong>live parent app demo</strong> dalam presentation. Cikgu nampak parent yang easy access info = easier buy-in.', story: 'SK Taman Megah signed sebab presentation tunjuk live parent app demo. Cikgu Besar terus bayang feedback ibu bapa.' },
+    4: { label: 'THINKING THURSDAY · WK2', mindset: '<strong>Tak personal.</strong> Semua objection pasal sistem mereka, bukan korang. Process the no, move on.', skill: 'Objection: <strong>"Kena tunggu meeting PIBG dulu"</strong> → "OK saya faham. Boleh saya hantar 1-page brief untuk Tuan/Puan bawa ke meeting? PIBG senang decide kalau ada info clear."', story: 'SA Farisya prepare PIBG-ready brief untuk 5 sekolah, 3 signed within 2 weeks lepas PIBG meeting.' },
+    5: { label: 'FORWARD FRIDAY · WK2', mindset: '<strong>Pipeline = oxygen.</strong> Habis pipeline = habis breathing. Always be filling.', skill: 'Friday close-out — every "pending" school must have <strong>next action + date</strong>. No school in limbo.', story: 'SAs yang ada pipeline >20 active schools never miss monthly KPI. Pipeline thickness predicts results.' },
+    6: { label: 'REFLECTION SATURDAY · WK2', mindset: 'Family time, mosque, rest. Brain off-mode = next week stronger.', skill: 'No work skill today. Spend 30 min reading non-work book — different mental muscle.', story: 'Burnout SAs always work weekends. Top SAs almost never. Pattern.' }
+  },
+  {
+    0: { label: 'PREP SUNDAY · WK3', mindset: 'Half of work happens before Monday. Pipeline review tonight, Monday auto-strong.', skill: 'Check Plane Sunday evening — siapa pending? Siapa kena follow-up Monday first thing? Pre-load.', story: 'SA Sarah\'s Monday 8am call list always set Sunday 8pm. Zero hesitation Monday morning.' },
+    1: { label: 'MINDSET MONDAY · WK3', mindset: '<strong>Hari ni 1 of 22 working days bulan ni.</strong> Each day matters. Tak boleh balance later — kejar consistency.', skill: 'Morning ritual — first 30 min, send 5 emails (warm pipeline), then move to discovery calls. <strong>Email before WhatsApp.</strong>', story: 'SA Sarah hits monthly KPI bila start day dengan 5 emails sebelum check WhatsApp/social media.' },
+    2: { label: 'TACTICAL TUESDAY · WK3', mindset: '<strong>Cikgu Besar pun manusia.</strong> They want easier life, less complaints, happy parents. Pitch ke pain dia, bukan feature kita.', skill: 'Replace <strong>"Sistem ePIBG ada fitur X"</strong> with <strong>"Bila pakai ePIBG, Tuan/Puan akan kurang [specific pain]."</strong>', story: 'SA Sulhan stopped feature-dumping, started asking "Apa yang paling memenatkan Tuan/Puan sekarang?" — close rate naik 40%.' },
+    3: { label: 'WIN WEDNESDAY · WK3', mindset: '<strong>RM12/student/year = RM1 sebulan.</strong> Lebih murah dari 1 cup teh tarik. Frame harga properly.', skill: 'Always say <strong>"RM1 per student per month"</strong> pada awal pitch, bukan RM12/year. Brain process per-month as lower.', story: 'Sekolah 800 students = RM9,600/year sounded high. Reframe: "RM1 per student monthly" = signed.' },
+    4: { label: 'THINKING THURSDAY · WK3', mindset: '<strong>Decision maker matters.</strong> PA Cikgu Besar bukan decision maker. Identify the real signer awal.', skill: 'Ask early: <strong>"Siapa biasanya approve sistem baru macam ni — Cikgu Besar je, atau ada PPD?"</strong> Get the org chart upfront.', story: 'SA Suhana wasted 2 weeks dengan PA. Tanya org chart, terus jumpa Cikgu Besar — signed in 1 week.' },
+    5: { label: 'FORWARD FRIDAY · WK3', mindset: '<strong>Reputation > revenue this month.</strong> Cikgu yang puas hati = referral 3-5 sekolah baru.', skill: 'After every signed school, ask <strong>"Siapa Cikgu Besar dari sekolah lain yang Tuan/Puan rasa boleh dapat manfaat?"</strong> — get 2-3 names.', story: 'SA Farisya pipeline 60% dari referral lepas dia rajin ask post-signup.' },
+    6: { label: 'REFLECTION SATURDAY · WK3', mindset: 'Rest is part of the job. Bukan luxury, necessity.', skill: 'Sleep 8 jam. No alarm. Body recover.', story: 'Sleep-deprived SAs make 30% less calls per day. Numbers prove it.' }
+  },
+  {
+    0: { label: 'PREP SUNDAY · WK4', mindset: 'Monthly mid-point check. Where are we vs monthly target? Adjust week 4 strategy.', skill: 'Calculate: monthly target ÷ remaining days = daily required. Re-commit.', story: 'SAs yang mid-month adjust hit monthly target 70% of time. Yang ignore = 30%.' },
+    1: { label: 'MINDSET MONDAY · WK4', mindset: '<strong>Average tak boleh hit RM1,320 commission.</strong> Top performers boleh. Pilih nak average atau top.', skill: 'Top performer pattern — Monday plan <strong>5 stretch targets</strong> (above KPI), by Friday review hit/miss, adjust next week.', story: 'Top SA EBH last year — Adila — earn RM2,400/month bila she set stretch (not safe) targets.' },
+    2: { label: 'TACTICAL TUESDAY · WK4', mindset: '<strong>Sales bukan manipulation.</strong> Sales = help yang tak nampak need menjadi nampak.', skill: '<strong>Diagnostic question:</strong> "If situation now continues for 6 months, what will it cost school?" Make cost of inaction visible.', story: 'SK Petaling cikgu about to pass. SA Sarah asked diagnostic, realized late parent communication cost them students. Signed.' },
+    3: { label: 'WIN WEDNESDAY · WK4', mindset: '<strong>Kira semua progress.</strong> Sekolah baru jumpa, sekolah dah baca email, presentation dah set — semua win.', skill: '<strong>Weekly win journal</strong> — Friday jot 3 wins this week, however small. Builds resilient mindset.', story: 'SAs who journal wins consistently outperform on month 3+ — momentum compounds.' },
+    4: { label: 'THINKING THURSDAY · WK4', mindset: '<strong>No is information.</strong> Tanya "kenapa no" bukan defensive — curious. Get the real reason.', skill: 'When "no", ask <strong>"Saya respect decision. Just untuk learning — apa yang missing dari pitch saya?"</strong> — get gold feedback.', story: 'SA Sulhan got "no" from SK Klang. Asked the question. Cikgu Besar said "Saya kena tunjuk ROI clearer." Next month, sent ROI calc, signed.' },
+    5: { label: 'FORWARD FRIDAY · WK4', mindset: '<strong>Weekend earned dari Monday-Friday hustle.</strong> Tak hit KPI, weekend rasa empty. Hit KPI, weekend feel deep.', skill: 'Last hour Friday — <strong>call top 3 hottest leads.</strong> Set Monday meeting. Start next week strong.', story: 'SA Farisya Monday meetings 80% confirmed Friday lepas dia adopt last-hour rule.' },
+    6: { label: 'REFLECTION SATURDAY · WK4', mindset: 'End of month-ish reflection. What worked? What broke? Note untuk next month.', skill: 'Jot 5 lessons from this month. 1 thing to keep, 1 thing to change.', story: 'Continuous improvement compound. Yang reflect monthly grow 3x faster than yang tak.' }
+  },
+  {
+    0: { label: 'PREP SUNDAY · WK5', mindset: 'New month, new pipeline. Reset mental ledger but keep relationships hot.', skill: 'Audit Plane: archive cold schools (no response 30+ days), promote hot leads to top.', story: 'Clean pipeline = clearer focus. Top SAs reset monthly.' },
+    1: { label: 'MINDSET MONDAY · WK5', mindset: '<strong>Compound effect.</strong> 1% better daily = 37x better in a year. Boring but true.', skill: 'Pick 1 skill this week — <strong>only one</strong>. Track usage daily. Mastery > variety.', story: 'SAs who pick 1 skill per week to improve see 2x growth in 90 days vs scattered learning.' },
+    2: { label: 'TACTICAL TUESDAY · WK5', mindset: '<strong>Energy management > time management.</strong> Sell when peak energy (morning), admin when low.', skill: 'Optimal day: <strong>9-11am</strong> = call/email block (peak). <strong>11am-1pm</strong> = meeting/presentation. <strong>2-4pm</strong> = follow-up calls. <strong>4-5pm</strong> = Plane updates.', story: 'SA Sarah restructured day around energy curve — productivity up 50% with same hours.' },
+    3: { label: 'WIN WEDNESDAY · WK5', mindset: '<strong>Every sekolah signed = 1 cikgu lebih confident, 1 PPD lebih efficient, 500+ parent lebih connected.</strong> Compound impact.', skill: '<strong>Post-signing email</strong> to Cikgu Besar — "Terima kasih atas kepercayaan. Berikut 3 langkah seterusnya..." Sets professional tone.', story: 'SA Suhana sends thank-you note + roadmap after every signing. Renewal rate 95%.' },
+    4: { label: 'THINKING THURSDAY · WK5', mindset: '<strong>Objection mastery = career security.</strong> Sekolah always ada budget concern, always ada existing system. Master 5 core objections.', skill: 'Memorize <strong>Top 5 objections + responses verbatim</strong>. Practice in mirror. Confidence comes from preparation. (Refer Blocker Playbook tab)', story: 'Coach Isa mentee Adila used to fear objection calls. Memorized framework. Now leads team in conversion.' },
+    5: { label: 'FORWARD FRIDAY · WK5', mindset: '<strong>EBH SA — not just a job.</strong> Korang pioneer digital education. PRU16, AI era, sekolah needs digital infra. Korang yang bina.', skill: '<strong>Friday brag</strong> — share team-wide 1 best moment this week. Builds collective identity.', story: 'Last quarter top SA: 18 schools signed in 12 weeks. Earned RM21,600 commission. Now Senior SA. Path exists.' },
+    6: { label: 'REFLECTION SATURDAY · WK5', mindset: '5 weeks complete. Cycle restart Monday. You\'ve been doing this. You can keep going.', skill: 'Treat yourself today. Earned it.', story: 'Sustained effort = sustained reward. Marathon, not sprint.' }
+  }
+];
+
+const battleCries = [
+  'EBH SA — LOCK SCHOOLS, CHANGE LIVES!',
+  '20 EMAILS, 20 CALLS, 5 INVITES — JOM!',
+  'SEKOLAH DIGITAL — KAMI YANG BINA!',
+  'EBH — KAMI BUKAN BIASA-BIASA!',
+  'PIPELINE PENUH, KOMISEN MENGALIR!',
+  'EVERY EMAIL, EVERY CALL, EVERY LOCK!',
+  'PARENT DOWNLOAD 95% — IMPOSSIBLE IS WHAT WE DO!',
+  'EBH IT SOLUTIONS — TRANSFORMASI DIGITAL!',
+  'TAK GERAK TAK CAIR — JOM HUSTLE!',
+  'ePIBG — SETIAP SEKOLAH JOIN!',
+  'MONDAY HUSTLE, FRIDAY VICTORY!',
+  'KAMI CLOSE, KAMI CONFIRM, KAMI CONSISTENT!',
+  'SALES AMBASSADOR — BUKAN SETAKAT TITLE!',
+  'BORANG SIGN, BUDAK GUNA, PARENT HAPPY!',
+  'EBH SA — KAMI MASUK, KAMI MENANG!'
+];
+
+let currentSegment = -1;
+let timeLeft = 0;
+let timerInterval = null;
+let isRunning = false;
+let battleCryIndex = 0;
+
+function init() {
+  renderSegments();
+  renderTeam();
+  renderBooster();
+  renderBattleCry();
+  renderLogbook();
+  updateDateTime();
+  setInterval(updateDateTime, 60000);
+  bindControls();
+  bindTabs();
+  loadCheckins();
+  showSegmentPreview(0);
+}
+
+// ==================== SA LOGBOOK ====================
+function getDateKey(d) {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function getLogbookKey(saName, dateKey) {
+  return `ebh_log_${saName}_${dateKey}`;
+}
+
+function loadSAEntry(saName, dateKey) {
+  try {
+    const data = localStorage.getItem(getLogbookKey(saName, dateKey));
+    if (data) return JSON.parse(data);
+  } catch(e) {}
+  return null;
+}
+
+function saveSAEntry(saName, dateKey, entry) {
+  try {
+    localStorage.setItem(getLogbookKey(saName, dateKey), JSON.stringify(entry));
+    return true;
+  } catch(e) { return false; }
+}
+
+function renderLogbook() {
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const todayKey = getDateKey(today);
+  const yesterdayKey = getDateKey(yesterday);
+
+  document.getElementById('logbookDate').textContent = today.toLocaleDateString('en-MY', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  document.getElementById('logbookYesterdayDate').textContent = yesterday.toLocaleDateString('en-MY', { weekday: 'short', day: 'numeric', month: 'short' });
+
+  // Filter only SAs (those with tag '')
+  const sas = team.filter(m => m.tag === '');
+
+  const container = document.getElementById('logbookCards');
+  container.innerHTML = sas.map(sa => {
+    const yEntry = loadSAEntry(sa.name, yesterdayKey);
+    const tEntry = loadSAEntry(sa.name, todayKey) || { commitment: {}, achievement: {} };
+    return renderSACard(sa, yEntry, tEntry, todayKey);
+  }).join('');
+
+  // Bind input listeners
+  document.querySelectorAll('[data-sa]').forEach(el => {
+    el.addEventListener('input', () => {
+      const saName = el.dataset.sa;
+      const section = el.dataset.section;
+      const field = el.dataset.field;
+      const todayKey = getDateKey(new Date());
+      const entry = loadSAEntry(saName, todayKey) || { commitment: {}, achievement: {} };
+      if (!entry[section]) entry[section] = {};
+      entry[section][field] = el.value;
+      saveSAEntry(saName, todayKey, entry);
+      const statusEl = document.querySelector(`.save-status[data-sa="${saName}"]`);
+      if (statusEl) {
+        statusEl.textContent = '✓ Saved ' + new Date().toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit' });
+        statusEl.classList.add('saved');
+      }
+    });
+  });
+}
+
+function calcPct(target, actual) {
+  if (!target || target === 0) return null;
+  const pct = Math.round((actual / target) * 100);
+  let status = 'miss';
+  if (pct >= 100) status = 'hit';
+  else if (pct >= 70) status = 'partial';
+  return { pct, status };
+}
+
+function renderSACard(sa, yEntry, tEntry, todayKey) {
+  const c = tEntry.commitment || {};
+  const a = tEntry.achievement || {};
+
+  // Yesterday review block
+  let yesterdayHTML = '';
+  if (yEntry && yEntry.commitment && Object.keys(yEntry.commitment).length > 0) {
+    const yc = yEntry.commitment || {};
+    const ya = yEntry.achievement || {};
+    const emailCalc = calcPct(parseInt(yc.emails) || 0, parseInt(ya.emails) || 0);
+    const callCalc = calcPct(parseInt(yc.calls) || 0, parseInt(ya.calls) || 0);
+    const schoolCalc = calcPct(parseInt(yc.schools) || 0, parseInt(ya.schools) || 0);
+
+    yesterdayHTML = `
+      ${emailCalc ? `<div class="yesterday-row"><span class="label">Emails</span><span class="value">${ya.emails || 0} / ${yc.emails || 0}</span><span class="pct ${emailCalc.status}">${emailCalc.pct}%</span></div>` : ''}
+      ${callCalc ? `<div class="yesterday-row"><span class="label">Calls</span><span class="value">${ya.calls || 0} / ${yc.calls || 0}</span><span class="pct ${callCalc.status}">${callCalc.pct}%</span></div>` : ''}
+      ${schoolCalc ? `<div class="yesterday-row"><span class="label">Sch Invites</span><span class="value">${ya.schools || 0} / ${yc.schools || 0}</span><span class="pct ${schoolCalc.status}">${schoolCalc.pct}%</span></div>` : ''}
+      ${yc.priority ? `<div class="yesterday-text"><span class="label-inline">Promised Priority:</span>${yc.priority}</div>` : ''}
+      ${yc.promise ? `<div class="yesterday-text"><span class="label-inline">Promise:</span>${yc.promise}</div>` : ''}
+      ${ya.signed ? `<div class="yesterday-text"><span class="label-inline">Signed:</span>${ya.signed}</div>` : ''}
+      ${ya.win ? `<div class="yesterday-text" style="border-left: 2px solid var(--accent);"><span class="label-inline">🏆 Win:</span>${ya.win}</div>` : ''}
+      ${ya.blocker ? `<div class="yesterday-text" style="border-left: 2px solid var(--red);"><span class="label-inline">⚠ Blocker:</span>${ya.blocker}</div>` : ''}
+      ${ya.tomorrow ? `<div class="yesterday-text" style="border-left: 2px solid var(--gold);"><span class="label-inline">→ Today Priority:</span>${ya.tomorrow}</div>` : ''}
+    `;
+  } else {
+    yesterdayHTML = `<div class="empty-state">No data from yesterday — fresh start hari ni 💪</div>`;
+  }
+
+  return `
+  <div class="sa-card" id="sacard-${sa.name}">
+    <div class="sa-card-header">
+      <div class="member-avatar">${sa.initial}</div>
+      <h3>${sa.name}</h3>
+      <span class="save-status" data-sa="${sa.name}">Auto-save on</span>
+      <button class="btn btn-print" onclick="printSA('${sa.name}')">🖨️ Print Today</button>
+    </div>
+
+    <div class="logbook-section yesterday">
+      <h4>📊 Yesterday Review <span style="color: var(--text-muted); font-size: 0.65rem;">(read-only)</span></h4>
+      ${yesterdayHTML}
+    </div>
+
+    <div class="logbook-section commitment">
+      <h4>🎯 Today Commitment <span style="color: var(--text-muted); font-size: 0.65rem;">(fill morning ~Segment 3)</span></h4>
+      <div class="field-row"><label>Emails target</label><input type="number" data-sa="${sa.name}" data-section="commitment" data-field="emails" value="${c.emails || 20}" min="0"></div>
+      <div class="field-row"><label>Calls target</label><input type="number" data-sa="${sa.name}" data-section="commitment" data-field="calls" value="${c.calls || 20}" min="0"></div>
+      <div class="field-row"><label>Sch. invites</label><input type="number" data-sa="${sa.name}" data-section="commitment" data-field="schools" value="${c.schools || 5}" min="0"></div>
+      <div class="field-row"><label>#1 Sch priority</label><input type="text" data-sa="${sa.name}" data-section="commitment" data-field="priority" value="${c.priority || ''}" placeholder="e.g. SK Bandar Putra"></div>
+      <div class="field-row"><label>My promise</label><textarea data-sa="${sa.name}" data-section="commitment" data-field="promise" placeholder="Saya akan...">${c.promise || ''}</textarea></div>
+    </div>
+
+    <div class="logbook-section eod">
+      <h4>📋 EOD Actual <span style="color: var(--text-muted); font-size: 0.65rem;">(fill ~5:30pm)</span></h4>
+      <div class="field-row"><label>Emails sent</label><input type="number" data-sa="${sa.name}" data-section="achievement" data-field="emails" value="${a.emails || ''}" min="0" placeholder="0"></div>
+      <div class="field-row"><label>Calls made</label><input type="number" data-sa="${sa.name}" data-section="achievement" data-field="calls" value="${a.calls || ''}" min="0" placeholder="0"></div>
+      <div class="field-row"><label>Sch. invited</label><input type="number" data-sa="${sa.name}" data-section="achievement" data-field="schools" value="${a.schools || ''}" min="0" placeholder="0"></div>
+      <div class="field-row"><label>Signed today</label><input type="number" data-sa="${sa.name}" data-section="achievement" data-field="signed" value="${a.signed || ''}" min="0" placeholder="0"></div>
+      <div class="field-row"><label>Paid today</label><input type="number" data-sa="${sa.name}" data-section="achievement" data-field="paid" value="${a.paid || ''}" min="0" placeholder="0"></div>
+      <div class="field-row"><label>🏆 #1 Win</label><textarea data-sa="${sa.name}" data-section="achievement" data-field="win" placeholder="Best moment today...">${a.win || ''}</textarea></div>
+      <div class="field-row"><label>⚠ #1 Blocker</label><textarea data-sa="${sa.name}" data-section="achievement" data-field="blocker" placeholder="What stopped me...">${a.blocker || ''}</textarea></div>
+      <div class="field-row"><label>→ Tomorrow's #1</label><textarea data-sa="${sa.name}" data-section="achievement" data-field="tomorrow" placeholder="Esok priority utama...">${a.tomorrow || ''}</textarea></div>
+    </div>
+  </div>`;
+}
+
+function printSA(saName) {
+  const card = document.getElementById('sacard-' + saName);
+  if (!card) return;
+  card.classList.add('printing');
+  window.print();
+  setTimeout(() => card.classList.remove('printing'), 500);
+}
+
+function printAllSA() {
+  const cards = document.getElementById('logbookCards');
+  cards.classList.add('printing');
+  window.print();
+  setTimeout(() => cards.classList.remove('printing'), 500);
+}
+
+function exportLogbookCSV() {
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const todayKey = getDateKey(today);
+  const sas = team.filter(m => m.tag === '');
+
+  let csv = 'Date,SA,Emails Target,Emails Actual,Calls Target,Calls Actual,Schools Target,Schools Actual,Signed,Paid,Priority School,Promise,Win,Blocker,Tomorrow Priority\n';
+  sas.forEach(sa => {
+    const entry = loadSAEntry(sa.name, todayKey) || { commitment: {}, achievement: {} };
+    const c = entry.commitment || {};
+    const a = entry.achievement || {};
+    const row = [
+      todayKey, sa.name,
+      c.emails || '', a.emails || '',
+      c.calls || '', a.calls || '',
+      c.schools || '', a.schools || '',
+      a.signed || '', a.paid || '',
+      (c.priority || '').replace(/,/g, ';'),
+      (c.promise || '').replace(/,/g, ';').replace(/\n/g, ' '),
+      (a.win || '').replace(/,/g, ';').replace(/\n/g, ' '),
+      (a.blocker || '').replace(/,/g, ';').replace(/\n/g, ' '),
+      (a.tomorrow || '').replace(/,/g, ';').replace(/\n/g, ' ')
+    ].map(v => `"${v}"`).join(',');
+    csv += row + '\n';
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `EBH_SA_Logbook_${todayKey}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function getWeekNumber(d) {
+  d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+}
+
+function updateDateTime() {
+  const now = new Date();
+  const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('dayName').textContent = days[now.getDay()];
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('dateStr').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} · ${h}:${m}`;
+  const dow = now.getDay();
+  if (dow >= 1 && dow <= 3) {
+    document.getElementById('todayEvent').textContent = '11AM';
+    document.getElementById('todayEventLabel').textContent = 'Presentation';
+  } else if (dow === 4 || dow === 5) {
+    document.getElementById('todayEvent').textContent = 'BUILD';
+    document.getElementById('todayEventLabel').textContent = 'Pipeline Day';
+  } else {
+    document.getElementById('todayEvent').textContent = 'OFF';
+    document.getElementById('todayEventLabel').textContent = 'Rest Day';
+  }
+}
+
+function renderSegments() {
+  const list = document.getElementById('segmentList');
+  list.innerHTML = segments.map((s, i) => `
+    <div class="segment" data-idx="${i}">
+      <div class="segment-num">${s.num}</div>
+      <div class="segment-info">
+        <h3>${s.title}</h3>
+        <p>${s.subtitle}</p>
+      </div>
+      <div class="segment-duration">${formatTime(s.duration)}</div>
+    </div>
+  `).join('');
+}
+
+function renderTeam() {
+  const roster = document.getElementById('teamRoster');
+  roster.innerHTML = team.map((m, i) => `
+    <div class="team-member ${m.tag}" data-idx="${i}">
+      <div class="member-info">
+        <div class="member-avatar">${m.initial}</div>
+        <div>
+          <div class="member-name">${m.name}</div>
+          <div class="member-role">${m.role}</div>
+        </div>
+      </div>
+      <div class="check-status">CHECK IN</div>
+    </div>
+  `).join('');
+  
+  document.querySelectorAll('.team-member').forEach(el => {
+    el.addEventListener('click', () => {
+      el.classList.toggle('present');
+      el.querySelector('.check-status').textContent = el.classList.contains('present') ? '✓ PRESENT' : 'CHECK IN';
+      saveCheckins();
+    });
+  });
+}
+
+function renderBooster() {
+  const now = new Date();
+  const day = now.getDay();
+  const wk = getWeekNumber(now);
+  const cycleIdx = wk % 5;
+  const b = boosters[cycleIdx][day];
+  document.getElementById('boosterDay').textContent = b.label;
+  document.getElementById('boosterMindset').innerHTML = b.mindset;
+  document.getElementById('boosterSkill').innerHTML = b.skill;
+  document.getElementById('boosterStory').innerHTML = b.story;
+}
+
+function renderBattleCry() {
+  const now = new Date();
+  const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+  battleCryIndex = dayOfYear % battleCries.length;
+  document.getElementById('battleCryText').textContent = battleCries[battleCryIndex];
+}
+
+function rotateBattleCry() {
+  battleCryIndex = (battleCryIndex + 1) % battleCries.length;
+  document.getElementById('battleCryText').textContent = battleCries[battleCryIndex];
+}
+
+function saveCheckins() {
+  const today = new Date().toDateString();
+  const present = [];
+  document.querySelectorAll('.team-member.present').forEach(el => {
+    present.push(parseInt(el.dataset.idx));
+  });
+  try { localStorage.setItem('ebh_checkin_' + today, JSON.stringify(present)); } catch(e) {}
+}
+
+function loadCheckins() {
+  try {
+    const today = new Date().toDateString();
+    const data = localStorage.getItem('ebh_checkin_' + today);
+    if (data) {
+      const present = JSON.parse(data);
+      present.forEach(idx => {
+        const el = document.querySelector(`.team-member[data-idx="${idx}"]`);
+        if (el) {
+          el.classList.add('present');
+          el.querySelector('.check-status').textContent = '✓ PRESENT';
+        }
+      });
+    }
+  } catch(e) {}
+}
+
+function bindControls() {
+  document.getElementById('startBtn').addEventListener('click', toggleStart);
+  document.getElementById('nextBtn').addEventListener('click', nextSegment);
+  document.getElementById('resetBtn').addEventListener('click', reset);
+  document.getElementById('battleCry').addEventListener('click', rotateBattleCry);
+  document.querySelectorAll('.segment').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = parseInt(el.dataset.idx);
+      if (!isRunning) showSegmentPreview(idx);
+      jumpToSegment(idx);
+    });
+  });
+}
+
+function bindTabs() {
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      const target = t.dataset.tab;
+      document.querySelectorAll('.tab-content').forEach(c => {
+        c.classList.remove('active');
+        c.style.display = 'none';
+      });
+      const targetEl = document.getElementById('tab-' + target);
+      targetEl.classList.add('active');
+      targetEl.style.display = 'grid';
+    });
+  });
+}
+
+function showSegmentPreview(idx) {
+  const seg = segments[idx];
+  const script = document.getElementById('liveScript');
+  const scriptHTML = seg.script.map(item => {
+    if (item.type === 'quote') return `<p class="quote">"${item.content}"</p>`;
+    return `<p>${item.content}</p>`;
+  }).join('');
+  script.innerHTML = `<div class="live-script-label">📖 SEGMENT ${seg.num}: ${seg.title.toUpperCase()}</div>${scriptHTML}`;
+}
+
+function toggleStart() {
+  if (!isRunning && currentSegment === -1) {
+    currentSegment = 0;
+    timeLeft = segments[0].duration;
+    startTimer();
+  } else if (isRunning) {
+    pauseTimer();
+  } else {
+    resumeTimer();
+  }
+}
+
+function startTimer() {
+  isRunning = true;
+  document.getElementById('startBtn').textContent = 'PAUSE';
+  updateSegmentDisplay();
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(tick, 1000);
+}
+
+function pauseTimer() {
+  isRunning = false;
+  document.getElementById('startBtn').textContent = 'RESUME';
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function resumeTimer() {
+  isRunning = true;
+  document.getElementById('startBtn').textContent = 'PAUSE';
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(tick, 1000);
+}
+
+function tick() {
+  timeLeft--;
+  updateTimerDisplay();
+  if (timeLeft <= 0) {
+    playChime();
+    nextSegment();
+  }
+}
+
+function nextSegment() {
+  if (currentSegment >= 0 && currentSegment < segments.length) {
+    const segEl = document.querySelector(`.segment[data-idx="${currentSegment}"]`);
+    if (segEl) {
+      segEl.classList.remove('active');
+      segEl.classList.add('done');
+    }
+  }
+
+  currentSegment++;
+  if (currentSegment >= segments.length) {
+    timerInterval && clearInterval(timerInterval);
+    timerInterval = null;
+    isRunning = false;
+    document.getElementById('segLabel').textContent = '✓ BRIEFING COMPLETE';
+    document.getElementById('segTitle').textContent = 'GO HUSTLE!';
+    document.getElementById('timerDisplay').textContent = '00:00';
+    document.getElementById('startBtn').textContent = 'START';
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('liveScript').innerHTML = `<div class="live-script-label">✓ DONE</div><p>Briefing complete. EOD report by 5:30pm. Drop ✅ in chat once kerja mula.</p>`;
+    playFinishChime();
+    currentSegment = -1;
+    return;
+  }
+
+  timeLeft = segments[currentSegment].duration;
+  updateSegmentDisplay();
+  updateTimerDisplay();
+  showSegmentPreview(currentSegment);
+}
+
+function jumpToSegment(idx) {
+  document.querySelectorAll('.segment').forEach(el => {
+    el.classList.remove('active');
+    el.classList.remove('done');
+  });
+  for (let i = 0; i < idx; i++) {
+    document.querySelector(`.segment[data-idx="${i}"]`).classList.add('done');
+  }
+  currentSegment = idx;
+  timeLeft = segments[idx].duration;
+  updateSegmentDisplay();
+  updateTimerDisplay();
+  showSegmentPreview(idx);
+}
+
+function updateSegmentDisplay() {
+  const seg = segments[currentSegment];
+  if (!seg) return;
+  document.getElementById('segLabel').textContent = `${seg.label} · SEGMENT ${seg.num}/6`;
+  document.getElementById('segTitle').textContent = seg.title;
+  document.querySelectorAll('.segment').forEach(el => el.classList.remove('active'));
+  const activeEl = document.querySelector(`.segment[data-idx="${currentSegment}"]`);
+  if (activeEl) activeEl.classList.add('active');
+}
+
+function updateTimerDisplay() {
+  const display = document.getElementById('timerDisplay');
+  display.textContent = formatTime(timeLeft);
+  display.classList.remove('warning', 'danger');
+  if (timeLeft <= 10) display.classList.add('danger');
+  else if (timeLeft <= 30) display.classList.add('warning');
+
+  let elapsed = 0;
+  for (let i = 0; i < currentSegment; i++) elapsed += segments[i].duration;
+  elapsed += (segments[currentSegment].duration - timeLeft);
+  const total = segments.reduce((s, x) => s + x.duration, 0);
+  document.getElementById('progressFill').style.width = `${(elapsed/total)*100}%`;
+}
+
+function reset() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  isRunning = false;
+  currentSegment = -1;
+  timeLeft = 0;
+  document.getElementById('segLabel').textContent = 'READY TO START';
+  document.getElementById('segTitle').textContent = 'Kick off bila ready';
+  document.getElementById('timerDisplay').textContent = '15:00';
+  document.getElementById('timerDisplay').classList.remove('warning', 'danger');
+  document.getElementById('startBtn').textContent = 'START';
+  document.getElementById('progressFill').style.width = '0%';
+  document.querySelectorAll('.segment').forEach(el => {
+    el.classList.remove('active', 'done');
+  });
+  showSegmentPreview(0);
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  }
+  return audioCtx;
+}
+
+function playChime() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  [880, 1100].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.15);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.4);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + i * 0.15);
+    osc.stop(ctx.currentTime + i * 0.15 + 0.4);
+  });
+}
+
+function playFinishChime() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  [523, 659, 784, 1047].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.12);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.5);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + i * 0.12);
+    osc.stop(ctx.currentTime + i * 0.12 + 0.5);
+  });
+}
+
+init();
+</script>
+
+</body>
+</html>
